@@ -13,7 +13,7 @@ concurrency:
 jobs:
   # Block PRs targeting master branch
   block-master-pr:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     if: github.event_name == 'pull_request'
     steps:
       - name: Check PR target branch
@@ -33,7 +33,7 @@ jobs:
           fi
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +50,7 @@ jobs:
         run: bun run script/run-ci-tests.ts
 
   typecheck:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
 
@@ -70,7 +70,7 @@ jobs:
         run: bunx tsc --noEmit -p script/tsconfig.json
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: [test, typecheck]
     permissions:
       contents: write
@@ -110,7 +110,7 @@ jobs:
           fi
 
   draft-release:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: [build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     permissions:
