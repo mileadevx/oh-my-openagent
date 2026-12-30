@@ -13,7 +13,7 @@ concurrency:
 jobs:
   # Block PRs targeting master branch
   block-master-pr:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     if: github.event_name == 'pull_request'
     steps:
       - name: Check PR target branch
@@ -33,7 +33,7 @@ jobs:
           fi
 
   test:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +50,7 @@ jobs:
         run: bun run script/run-ci-tests.ts
 
   typecheck:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -70,7 +70,7 @@ jobs:
         run: bunx tsc --noEmit -p script/tsconfig.json
 
   build:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     needs: [test, typecheck]
     permissions:
       contents: write
@@ -110,7 +110,7 @@ jobs:
           fi
 
   draft-release:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     needs: [build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     permissions:
